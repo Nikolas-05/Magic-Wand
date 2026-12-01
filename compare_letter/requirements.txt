@@ -1,3 +1,0 @@
-numpy>=1.23
-matplotlib>=3.6
-bleak>=0.22
