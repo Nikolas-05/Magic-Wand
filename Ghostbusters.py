@@ -26,12 +26,12 @@ import pygame as pg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRED_DIR = next((d for d in (HERE, os.path.dirname(HERE))
-                 if os.path.exists(os.path.join(d, "landon_prediction.py"))), None)
+                 if os.path.exists(os.path.join(d, "prediction.py"))), None)
 if PRED_DIR is None:
-    raise SystemExit("landon_prediction.py not found in this folder or the one above.")
+    raise SystemExit("prediction.py not found in this folder or the one above.")
 sys.path.insert(0, PRED_DIR)
 os.chdir(PRED_DIR)                               # landon_prediction loads its checkpoint by relative path
-import landon_prediction as LP
+import prediction as LP
 
 CLASSES = list(LP.CLASSES)
 IDX = {c: i for i, c in enumerate(CLASSES)}

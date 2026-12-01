@@ -17,7 +17,7 @@ import serial
 import torch
 from serial.tools import list_ports
 
-from landon_model import CNN, resample
+from model import CNN, resample
 
 CKPT = "onhw_upper_acc2_gyro_ft.pt" #what model to pull from
 SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mypen_data.npz") #adds to existing data
