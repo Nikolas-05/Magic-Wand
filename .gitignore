@@ -1,0 +1,4 @@
+# Unused parts of the OnHW dataset (only onhw2_upper_indep_* is loaded by model.py / find_resample_rate.py).
+# The onhw2_both_* X_train.npy files are over GitHub's 100 MB limit.
+onhw-chars_2021-06-30/onhw-chars_2021-06-30/onhw2_both_indep_*/
+onhw-chars_2021-06-30/onhw-chars_2021-06-30/onhw2_lower_indep_*/
