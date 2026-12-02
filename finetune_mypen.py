@@ -5,8 +5,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-import landon_model as M              # your training script
-import landon_prediction as LP      # loads the checkpoint; provides to_model_space, rot_y, SAVE_PATH
+import model as M              # your training script
+import prediction as LP      # loads the checkpoint; provides to_model_space, rot_y, SAVE_PATH
 
 for name in ("load", "COLS"):
     if not hasattr(M, name):
