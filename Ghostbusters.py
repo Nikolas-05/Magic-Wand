@@ -43,6 +43,15 @@ S = 1.0                     # pixel scale (window width / 1600), set in fit_wind
 GHOST_H = 170               # px at full size (scaled with S)
 BEAM_TIME = 0.35            # seconds the proton beam stays on screen
 GHOST_IMG = os.path.join(HERE, "Enemy_ghost.PNG")
+CAT_FRAMES = [                       # first = sitting (while you write), the rest = walk cycle
+    os.path.join(HERE, "cat", "cat_sit.png"),
+    os.path.join(HERE, "cat", "cat_walk1.png"),
+    os.path.join(HERE, "cat", "cat_walk2.png"),
+    os.path.join(HERE, "cat", "cat_walk3.png"),
+    os.path.join(HERE, "cat", "cat_walk4.png"),
+]
+WALK_FPS = 8                # walk-cycle frames per second
+PLAYER_H = 130              # px at full size for the tallest frame (scaled with S)
 DIFFICULTY = {
     #        seconds to cross   first spawn gap   fastest gap   lives   ghosts at once
     "Easy": dict(cross_time=28.0, spawn_gap=7.0, min_gap=4.0, lives=5, max_ghosts=4),
@@ -152,6 +161,46 @@ def load_ghost_image():
     surf = pg.Surface((GHOST_H, GHOST_H), pg.SRCALPHA)       # fallback ghost
     pg.draw.ellipse(surf, (235, 235, 255, 220), (10, 0, GHOST_H - 20, GHOST_H - 10))
     return surf
+
+
+def clear_white_background(img):
+    """Make the near-white area connected to the image border transparent
+    (white inside the sprite, like the eyes, is kept)."""
+    w, h = img.get_size()
+    seen = set()
+    stack = [(x, y) for x in range(w) for y in (0, h - 1)] + [(x, y) for y in range(h) for x in (0, w - 1)]
+    while stack:
+        x, y = stack.pop()
+        if (x, y) in seen or not (0 <= x < w and 0 <= y < h):
+            continue
+        seen.add((x, y))
+        r, g, b, a = img.get_at((x, y))
+        if a > 0 and min(r, g, b) < 225:
+            continue
+        img.set_at((x, y), (0, 0, 0, 0))
+        stack += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    return img
+
+
+def load_cat_frames():
+    """-> {"sit": surface, "walk": [surfaces]}, or None if a frame is missing (a circle is drawn instead).
+    All frames get the same scale so the cat doesn't change size between frames."""
+    paths = CAT_FRAMES
+    if not all(os.path.exists(p) for p in paths):
+        return None
+    frames = []
+    for p in paths:
+        img = clear_white_background(pg.image.load(p).convert_alpha())
+        frames.append(img.subsurface(img.get_bounding_rect()).copy())    # trim the empty margin
+    k = PLAYER_H * S / max(f.get_height() for f in frames)
+    frames = [pg.transform.scale(f, (round(f.get_width() * k), round(f.get_height() * k)))  # crisp pixel art
+              for f in frames]
+    return {"sit": frames[0], "walk": frames[1:]}
+
+
+def cat_frame(cat, t, writing):
+    """Sits still while the pen is recording, otherwise walks in place."""
+    return cat["sit"] if writing else cat["walk"][int(t * WALK_FPS) % len(cat["walk"])]
 
 
 def handle_window_keys(event):
@@ -270,7 +319,7 @@ def tutorial_screen(screen, clock, pen, difficulty, ghost_img):
         clock.tick(60)
 
 
-def play(screen, clock, pen, difficulty, ghost_img):
+def play(screen, clock, pen, difficulty, ghost_img, cat):
     cfg, hard = DIFFICULTY[difficulty], difficulty == "Hard"
     f_hud, f_letter, f_msg = font(24), font(26), font(18)
     speed = (W + GHOST_H) / cfg["cross_time"]
@@ -335,11 +384,14 @@ def play(screen, clock, pen, difficulty, ghost_img):
 
         # ---- draw
         screen.fill((10, 8, 25))
-        for i in range(0, W, 80):                                  # faint floor grid
-            pg.draw.line(screen, (22, 20, 45), (i, 0), (i, H))
         pg.draw.line(screen, (120, 40, 40), (player[0], 0), (player[0], H), 3)
-        pg.draw.circle(screen, (90, 200, 255), player, 30 * S)     # the buster
-        pg.draw.circle(screen, (255, 255, 255), player, 30 * S, 3)
+        if cat:                                                    # the buster, feet on a fixed line
+            frame = cat_frame(cat, t, pen.writing)
+            feet = (int(player[0]), int(player[1] + PLAYER_H * S / 2))
+            screen.blit(frame, frame.get_rect(midbottom=feet))
+        else:
+            pg.draw.circle(screen, (90, 200, 255), player, 30 * S)
+            pg.draw.circle(screen, (255, 255, 255), player, 30 * S, 3)
         for g in ghosts:
             g.draw(screen, f_letter)
         for b in beams[:]:
@@ -411,12 +463,13 @@ def main():
     screen = pg.display.set_mode((W, H), pg.SCALED | pg.RESIZABLE)
     clock = pg.time.Clock()
     ghost_img = load_ghost_image()
+    cat = load_cat_frames()
     try:
         while True:
             difficulty = start_screen(screen, clock, pen, ghost_img)
             if not tutorial_screen(screen, clock, pen, difficulty, ghost_img):
                 continue
-            score = play(screen, clock, pen, difficulty, ghost_img)
+            score = play(screen, clock, pen, difficulty, ghost_img, cat)
             end_screen(screen, clock, pen, score)
     finally:
         pen.close()
