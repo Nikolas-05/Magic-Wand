@@ -11,7 +11,7 @@ Handwriting-recognition pen built on the Arduino Nano 33 IoT: write uppercase le
 3) Ghostbusters.py: Create an interactive game that utilizes the pen and model
 4) finetune_mypen.py: Update the model with the specifics of the user’s handwriting to recognize it
 5) word_write.py: Another Display interface
-6) arduino
+6) upload_to_arduino.ino: Create a folder of the same name in the directory and place this file in there, then upload the file to the Arduino for data acquisition.
 
 # What is the importance of this topic:
 
