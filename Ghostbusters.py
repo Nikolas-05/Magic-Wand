@@ -10,7 +10,7 @@ Input: SPACE, write the letter with the pen, SPACE.
 Keys: SPACE start/stop writing   B or F5 recalibrate (hold the pen still)
       F11 fullscreen on/off      ESC leave fullscreen / back to the menu
 
-Needs prediction.py (+ model.py and its checkpoint) in this folder or one up,
+Needs landon_prediction.py (+ landon_model.py and its checkpoint) in this folder or one up,
 and Enemy_ghost.PNG next to this file (a plain white ghost is drawn if it's missing).
 """
 import os
