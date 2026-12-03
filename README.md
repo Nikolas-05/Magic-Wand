@@ -6,22 +6,23 @@ Handwriting-recognition pen built on the Arduino Nano 33 IoT: write uppercase le
 
 # What scripts are important:
 
-1) prediction.py: Interface with the Arduino and obtain pen gyroscopic data from the user for an initial model
-2) model.py
-3) Ghostbusters.py: Create an interactive game that utilizes the pen and model
-4) finetune_mypen.py: Update the model with the specifics of the user’s handwriting to recognize it
-5) word_write.py: Another Display interface
-6) upload_to_arduino.ino: Create a folder of the same name in the directory and place this file in there, then upload the file to the Arduino for data acquisition.
+1) upload_to_arduino.ino: Create a folder of the same name in the directory and place this file in there, then upload the file to the Arduino for data acquisition.
+2) prediction.py: Interface with the Arduino and obtain pen gyroscopic and accelerometer data from the user for an initial model
+3) model.py
+4) Ghostbusters.py: Create an interactive game that utilizes the pen and model
+5) finetune_mypen.py: Update the model with the specifics of the user’s handwriting to recognize it
+6) word_write.py: Another Display interface
 
 # What is the importance of this topic:
 
 1) Could this be used in learning programs such as youth development or rehabilitation (a fun way to learn to write)?
 2) Could this be implemented in VR drawing? If you could predict a letter, then you could predict a word, then numbers, then objects?
+3) Recognition of signature? (Dr. Pryor idea)
    
 # Steps to train model:
 1) Delete mypen_dat.npz
 2) Change the CKPT variable in prediction.py to "onhw_upper_acc2_gyro.pt"
-3) Run prediction.py, pressing SPACE to record a letter and SPACE again to stop recording. SHIFT + Letter to change the target letter to fine-tune. Press k to save the recorded data as mypen_dat.npz. Press backspace to delete attempts in case of failure. 
+3) Run prediction.py, pressing SPACE to record a letter and SPACE again to stop recording. SHIFT + Letter to change the target letter to fine-tune. Press k to save the recorded data as mypen_dat.npz. Press Backspace to delete attempts in case of failure. 
 4) Run finetune_mypen.py
 5) Change the CKPT variable in prediction.py to "onhw_upper_acc2_gyro_ft.pt"
 6) Run word_write to test how the pen does. If necessary, repeat steps 2-5 until accurate.
