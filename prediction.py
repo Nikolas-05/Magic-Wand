@@ -19,7 +19,7 @@ from serial.tools import list_ports
 
 from model import CNN, resample
 
-CKPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "onhw_upper_acc2_gyro_ft.pt") #what model to pull from
+CKPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "onhw_upper_acc2_gyro_ft.pt", "onhw_upper_acc2_gyro_ft.pt") #what model to pull from
 SAVE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mypen_data.npz") #adds to existing data
 
 # ---- serial / recording ----
