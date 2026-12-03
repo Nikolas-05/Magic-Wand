@@ -60,6 +60,10 @@ DIFFICULTY = {
 RECAL_KEYS = (pg.K_b, pg.K_F5)
 BG_IMG = os.path.join(HERE, "background.jpeg")
 BG_SURF = None          # filled in by load_background()
+STREET_Y = 0.53         # where the cat's feet go, as a fraction of background.jpeg's height
+                        # (0 = top of the picture, 1 = bottom). 0.53 is the middle of the sidewalk.
+                        # Raise it to move the cat down, lower it to move the cat up.
+FEET_Y = None           # STREET_Y converted to window pixels, set in load_background()
 
 
 # ================================================================= pen
@@ -165,14 +169,16 @@ def load_ghost_image():
     return surf
 
 def load_background():
-    global BG_SURF
+
+    global BG_SURF, FEET_Y
     img = pg.image.load(BG_IMG).convert()
     k = max(W / img.get_width(), H / img.get_height())
     img = pg.transform.smoothscale(img, (round(img.get_width() * k), round(img.get_height() * k)))
     x, y = (img.get_width() - W) // 2, (img.get_height() - H) // 2
     BG_SURF = img.subsurface((x, y, W, H)).copy()
-    BG_SURF.blit((img))
-        
+    FEET_Y = int(STREET_Y * img.get_height() - y)   # street row in the scaled picture, minus the crop
+
+
 def clear_white_background(img):
     """Make the near-white area connected to the image border transparent
     (white inside the sprite, like the eyes, is kept)."""
@@ -333,7 +339,8 @@ def play(screen, clock, pen, difficulty, ghost_img, cat):
     cfg, hard = DIFFICULTY[difficulty], difficulty == "Hard"
     f_hud, f_letter, f_msg = font(24), font(26), font(18)
     speed = (W + GHOST_H) / cfg["cross_time"]
-    player = (90 * S, int(PLAYER_H * 3))
+    player = (90 * S, FEET_Y)                    # x = the cat's spot, y = its feet on the street
+    gun = (player[0] + 25 * S, FEET_Y - PLAYER_H * S * 0.55)   # beams start from the cat, not its feet
     ghosts, beams, pops = [], [], []
     score, lives, streak = 0, cfg["lives"], 0
     spawn_gap, next_spawn, t, msg = cfg["spawn_gap"], 1.0, 0.0, ""
@@ -397,10 +404,10 @@ def play(screen, clock, pen, difficulty, ghost_img, cat):
         pg.draw.line(screen, (120, 40, 40), (player[0], 0), (player[0], H), 3)
         if cat:                                                    # the buster, feet on a fixed line
             frame = cat_frame(cat, t, pen.writing)
-            screen.blit(frame, frame.get_rect(midbottom=(int(player[0]), int(player[1]))))       
+            screen.blit(frame, frame.get_rect(midbottom=(int(player[0]), int(player[1]))))
         else:
-            pg.draw.circle(screen, (90, 200, 255), player, 30 * S)
-            pg.draw.circle(screen, (255, 255, 255), player, 30 * S, 3)
+            pg.draw.circle(screen, (90, 200, 255), gun, 30 * S)
+            pg.draw.circle(screen, (255, 255, 255), gun, 30 * S, 3)
         for g in ghosts:
             g.draw(screen, f_letter)
         for b in beams[:]:
@@ -409,11 +416,11 @@ def play(screen, clock, pen, difficulty, ghost_img, cat):
                 beams.remove(b)
                 continue
             for w, col in ((14, (255, 120, 40)), (6, (255, 240, 120))):
-                pts = [player]
+                pts = [gun]
                 for k in range(1, 9):                              # wiggly proton stream
                     f = k / 8
-                    pts.append((player[0] + (b[0] - player[0]) * f,
-                                player[1] + (b[1] - player[1]) * f + random.uniform(-14, 14) * (k < 8)))
+                    pts.append((gun[0] + (b[0] - gun[0]) * f,
+                                gun[1] + (b[1] - gun[1]) * f + random.uniform(-14, 14) * (k < 8)))
                 pg.draw.lines(screen, col, False, pts, w)
         for p in pops[:]:
             p[2] += dt
@@ -471,9 +478,7 @@ def main():
     os.environ["SDL_VIDEO_CENTERED"] = "1"       # open in the middle so the title bar is on screen
     screen = pg.display.set_mode((W, H), pg.SCALED | pg.RESIZABLE)
     clock = pg.time.Clock()
-    screen = pg.display.set_mode((W, H), pg.SCALED | pg.RESIZABLE)
-    clock = pg.time.Clock()
-    load_background()                          
+    load_background()
     ghost_img = load_ghost_image()
     cat = load_cat_frames()
     try:
