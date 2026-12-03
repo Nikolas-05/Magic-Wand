@@ -5,7 +5,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
 
-ROOT = os.path.join(os.getcwd(), "onhw-chars_2021-06-30", "onhw-chars_2021-06-30")
+ROOT = os.path.join(os.getcwd(), "onhw-chars_2021-06-30")
 EPOCHS = 60
 BATCH = 64
 LR= 1e-3
