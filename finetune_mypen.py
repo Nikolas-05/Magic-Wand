@@ -5,8 +5,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-import landon_model as M              
-import landon_prediction as LP      # loads the checkpoint
+import model as M              
+import prediction as LP      # loads the checkpoint
 
 OUT = "onhw_upper_acc2_gyro_ft.pt"
 DATA = LP.SAVE_PATH
