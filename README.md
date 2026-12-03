@@ -27,4 +27,11 @@ Handwriting-recognition pen built on the Arduino Nano 33 IoT: write uppercase le
 6) Run word_write to test how the pen does. If necessary, repeat steps 2-5 until accurate.
 7) Run Ghostbusters.py and play the game!
 
+Link to our slides containing context and additional resources: https://docs.google.com/presentation/d/1NfyfnHVS73Xmm6Z-ijimo9Hr4jeR6w5EZAkFfeqpm_Q/edit?usp=sharing
+
+Bonus Content! https://drive.google.com/drive/u/0/folders/12rX-ztXqr5YRxLd5bYJFOoNy79YuFlYa
+
+Thanks to onHW for the character library 
+https://www.iis.fraunhofer.de/de/ff/lv/dataanalytics/anwproj/schreibtrainer/onhw-dataset.html
+
 
