@@ -1,5 +1,7 @@
 # Magic-Wand:
 
+Copyright: Landon, Nikolas, Andrew
+
 Handwriting-recognition pen built on the Arduino Nano 33 IoT: write uppercase letters and have them recognized and sent to another device.
 
 # What scripts are important:
