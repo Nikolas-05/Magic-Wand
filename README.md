@@ -4,11 +4,11 @@ Air-writing pen built on the Arduino Nano 33 BLE Sense Rev2 (BMI270 + BMM150): w
 
 # What scripts are important:
 
-1) prediction.py
+1) prediction.py: Interface with the Arduino and obtain pen gyroscopic data from the user for an initial model
 2) model.py
-3) Ghostbusters.py
-4) finetune_mypen.py
-5) word_write.py
+3) Ghostbusters.py: Create an interactive game that utilizes the pen and model
+4) finetune_mypen.py: Update the model with the specifics of the user’s handwriting to recognize it
+5) word_write.py: Another Display interface
 
 # What is the importance of this topic:
 
