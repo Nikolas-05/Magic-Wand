@@ -10,7 +10,7 @@ Input: SPACE, write the letter with the pen, SPACE.
 Keys: SPACE start/stop writing   B or F5 recalibrate (hold the pen still)
       F11 fullscreen on/off      ESC leave fullscreen / back to the menu
 
-Needs landon_prediction.py (+ landon_model.py and its checkpoint) in this folder or one up,
+Needs prediction.py (+ model.py and its checkpoint) in this folder or one up,
 and Enemy_ghost.PNG next to this file (a plain white ghost is drawn if it's missing).
 """
 import os
@@ -58,6 +58,8 @@ DIFFICULTY = {
     "Hard": dict(cross_time=16.0, spawn_gap=4.5, min_gap=2.2, lives=3, max_ghosts=7),
 }
 RECAL_KEYS = (pg.K_b, pg.K_F5)
+BG_IMG = os.path.join(HERE, "background.jpeg")
+BG_SURF = None          # filled in by load_background()
 
 
 # ================================================================= pen
@@ -162,7 +164,15 @@ def load_ghost_image():
     pg.draw.ellipse(surf, (235, 235, 255, 220), (10, 0, GHOST_H - 20, GHOST_H - 10))
     return surf
 
-
+def load_background():
+    global BG_SURF
+    img = pg.image.load(BG_IMG).convert()
+    k = max(W / img.get_width(), H / img.get_height())
+    img = pg.transform.smoothscale(img, (round(img.get_width() * k), round(img.get_height() * k)))
+    x, y = (img.get_width() - W) // 2, (img.get_height() - H) // 2
+    BG_SURF = img.subsurface((x, y, W, H)).copy()
+    BG_SURF.blit((img))
+        
 def clear_white_background(img):
     """Make the near-white area connected to the image border transparent
     (white inside the sprite, like the eyes, is kept)."""
@@ -261,7 +271,7 @@ def start_screen(screen, clock, pen, ghost_img):
                     return "Hard"
                 if event.key in RECAL_KEYS:
                     pen.recalibrate()
-        screen.fill((10, 8, 25))
+        screen.fill((0, 0, 0))
         bob = math.sin((time.time() - t0) * 2) * 12
         screen.blit(ghost_img, ghost_img.get_rect(center=(int(W * 0.15), int(H * 0.35 + bob))))
         screen.blit(pg.transform.flip(ghost_img, True, False),
@@ -323,7 +333,7 @@ def play(screen, clock, pen, difficulty, ghost_img, cat):
     cfg, hard = DIFFICULTY[difficulty], difficulty == "Hard"
     f_hud, f_letter, f_msg = font(24), font(26), font(18)
     speed = (W + GHOST_H) / cfg["cross_time"]
-    player = (90 * S, H / 2)
+    player = (90 * S, int(PLAYER_H * 3))
     ghosts, beams, pops = [], [], []
     score, lives, streak = 0, cfg["lives"], 0
     spawn_gap, next_spawn, t, msg = cfg["spawn_gap"], 1.0, 0.0, ""
@@ -383,12 +393,11 @@ def play(screen, clock, pen, difficulty, ghost_img, cat):
                     return score
 
         # ---- draw
-        screen.fill((10, 8, 25))
+        screen.blit(BG_SURF, (0, 0))
         pg.draw.line(screen, (120, 40, 40), (player[0], 0), (player[0], H), 3)
         if cat:                                                    # the buster, feet on a fixed line
             frame = cat_frame(cat, t, pen.writing)
-            feet = (int(player[0]), int(player[1] + PLAYER_H * S / 2))
-            screen.blit(frame, frame.get_rect(midbottom=feet))
+            screen.blit(frame, frame.get_rect(midbottom=(int(player[0]), int(player[1]))))       
         else:
             pg.draw.circle(screen, (90, 200, 255), player, 30 * S)
             pg.draw.circle(screen, (255, 255, 255), player, 30 * S, 3)
@@ -462,6 +471,9 @@ def main():
     os.environ["SDL_VIDEO_CENTERED"] = "1"       # open in the middle so the title bar is on screen
     screen = pg.display.set_mode((W, H), pg.SCALED | pg.RESIZABLE)
     clock = pg.time.Clock()
+    screen = pg.display.set_mode((W, H), pg.SCALED | pg.RESIZABLE)
+    clock = pg.time.Clock()
+    load_background()                          
     ghost_img = load_ghost_image()
     cat = load_cat_frames()
     try:
