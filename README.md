@@ -20,7 +20,7 @@ Handwriting-recognition pen built on the Arduino Nano 33 IoT: write uppercase le
 # Steps to train model:
 1) Delete mypen_dat.npz
 2) Change the CKPT variable in prediction.py to "onhw_upper_acc2_gyro.pt"
-3) Run prediction.py, pressing SPACE to record a letter and SPACE again to stop recording. SHIFT + Letter to change the target letter to fine-tune. Press k to save the recorded data as mypen_dat.npz
+3) Run prediction.py, pressing SPACE to record a letter and SPACE again to stop recording. SHIFT + Letter to change the target letter to fine-tune. Press k to save the recorded data as mypen_dat.npz. Press backspace to delete attempts in case of failure. 
 4) Run finetune_mypen.py
 5) Change the CKPT variable in prediction.py to "onhw_upper_acc2_gyro_ft.pt"
 6) Run word_write to test how the pen does. If necessary, repeat steps 2-5 until accurate.
