@@ -1,6 +1,6 @@
 # Magic-Wand:
 
-Air-writing pen built on the Arduino Nano 33 BLE Sense Rev2 (BMI270 + BMM150): write uppercase letters in the air and have them recognized and sent to another device.
+Handwriting-recognition pen built on the Arduino Nano 33 IoT: write uppercase letters and have them recognized and sent to another device.
 
 # What scripts are important:
 
@@ -16,7 +16,12 @@ Air-writing pen built on the Arduino Nano 33 BLE Sense Rev2 (BMI270 + BMM150): w
 2) Could this be implemented in VR drawing? If you could predict a letter, then you could predict a word, then numbers, then objects?
    
 # Steps to train model:
-1) Run finetune_mypen.py, pressing SPACE to record a letter and SPACE again to stop recording. SPACE + K to change target letter to fine tune.
-2) Run word_write to test how the pen does. If necessary, run finetune again.
+1) Delete mypen_dat.npz
+2) Change the CKPT variable in prediction.py to "onhw_upper_acc2_gyro.pt"
+3) Run prediction.py, pressing SPACE to record a letter and SPACE again to stop recording. SHIFT + Letter to change the target letter to fine-tune. Press k to save the recorded data as mypen_dat.npz
+4) Run finetune_mypen.py
+5) Change the CKPT variable in prediction.py to "onhw_upper_acc2_gyro_ft.pt"
+6) Run word_write to test how the pen does. If necessary, repeat steps 2-5 until accurate.
+7) Run Ghostbusters.py and play the game!
 
 
