@@ -26,11 +26,11 @@ import pygame as pg
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRED_DIR = next((d for d in (HERE, os.path.dirname(HERE))
-                 if os.path.exists(os.path.join(d, "prediction.py"))), None)
+                 if os.path.exists(os.path.join(d, "prediction.py"))), None) #Less Hard code
 if PRED_DIR is None:
     raise SystemExit("prediction.py not found in this folder or the one above.")
 sys.path.insert(0, PRED_DIR)
-os.chdir(PRED_DIR)                               # landon_prediction loads its checkpoint by relative path
+os.chdir(PRED_DIR)                               # prediction HArd Coded???
 import prediction as LP
 
 CLASSES = list(LP.CLASSES)
@@ -43,7 +43,7 @@ S = 1.0                     # pixel scale (window width / 1600), set in fit_wind
 GHOST_H = 170               # px at full size (scaled with S)
 BEAM_TIME = 0.35            # seconds the proton beam stays on screen
 GHOST_IMG = os.path.join(HERE, "Enemy_ghost.PNG")
-CAT_FRAMES = [                       # first = sitting (while you write), the rest = walk cycle
+CAT_FRAMES = [                       # Detailing when you are recording
     os.path.join(HERE, "cat", "cat_sit.png"),
     os.path.join(HERE, "cat", "cat_walk1.png"),
     os.path.join(HERE, "cat", "cat_walk2.png"),
@@ -53,17 +53,15 @@ CAT_FRAMES = [                       # first = sitting (while you write), the re
 WALK_FPS = 8                # walk-cycle frames per second
 PLAYER_H = 130              # px at full size for the tallest frame (scaled with S)
 DIFFICULTY = {
-    #        seconds to cross   first spawn gap   fastest gap   lives   ghosts at once
     "Easy": dict(cross_time=28.0, spawn_gap=7.0, min_gap=4.0, lives=5, max_ghosts=4),
     "Hard": dict(cross_time=16.0, spawn_gap=4.5, min_gap=2.2, lives=3, max_ghosts=7),
 }
 RECAL_KEYS = (pg.K_b, pg.K_F5)
 BG_IMG = os.path.join(HERE, "background.jpeg")
 BG_SURF = None          # filled in by load_background()
-STREET_Y = 0.53         # where the cat's feet go, as a fraction of background.jpeg's height
-                        # (0 = top of the picture, 1 = bottom). 0.53 is the middle of the sidewalk.
-                        # Raise it to move the cat down, lower it to move the cat up.
-FEET_Y = None           # STREET_Y converted to window pixels, set in load_background()
+STREET_Y = 0.53         # player placement
+
+FEET_Y = None           
 
 
 # ================================================================= pen
@@ -250,7 +248,7 @@ class Ghost:
         draw_center(screen, letter_font.render(self.letter, True, (20, 20, 20)), self.x, self.y)
 
 
-# ================================================================= screens
+# intro
 def start_screen(screen, clock, pen, ghost_img):
     title = font(72).render("GHOSTBUSTERS", True, (120, 255, 140))
     sub = font(26).render("Write the letters with your pen to bust the ghosts", True, "white")
